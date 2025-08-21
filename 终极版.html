@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>时光回忆录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #fff;
+        }
+
+        /* 背景动画 */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 1. 初始导入界面 */
+        #import-screen {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        /* 添加顶部装饰 */
+        .top-decoration {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #2196F3, #E91E63, #FFEB3B);
+            box-shadow: 0 0 15px rgba(33, 150, 243, 0.5);
+        }
+        
+        .app-title {
+            font-size: 36px;
+            margin: 20px 0 40px;
+            text-align: center;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            position: relative;
+            animation: titleFloat 3s ease-in-out infinite;
+        }
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .app-title span {
+            color: #FFEB3B;
+            position: relative;
+        }
+        .app-title span::after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #FFEB3B, transparent);
+        }
+
+        .upload-area {
+            width: 100%;
+            max-width: 500px;
+            height: 280px;
+            border: 2px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .upload-area:hover {
+            transform: translateY(-5px);
+            border-color: #2196F3;
+            box-shadow: 0 12px 40px rgba(33, 150, 243, 0.2);
+            background-color: rgba(33, 150, 243, 0.1);
+        }
+        .upload-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            color: rgba(255, 255, 255, 0.7);
+            transition: all 0.3s;
+        }
+        .upload-area:hover .upload-icon {
+            transform: scale(1.1);
+            color: #2196F3;
+        }
+        .upload-tip {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+            padding: 0 10px;
+            line-height: 1.6;
+        }
+        #photo-input, #music-input, #bg-input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .bg-select {
+            width: 100%;
+            max-width: 500px;
+            height: 120px;
+            border: 2px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .bg-select:hover {
+            transform: translateY(-3px);
+            border-color: #2196F3;
+            box-shadow: 0 12px 40px rgba(33, 150, 243, 0.2);
+            background-color: rgba(33, 150, 243, 0.1);
+        }
+        .bg-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            margin-right: 15px;
+            background-size: cover;
+            background-position: center;
+            display: none;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        .music-select {
+            width: 100%;
+            max-width: 500px;
+            height: 60px;
+            border: 2px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .music-select:hover {
+            transform: translateY(-3px);
+            border-color: #2196F3;
+            box-shadow: 0 12px 40px rgba(33, 150, 243, 0.2);
+            background-color: rgba(33, 150, 243, 0.1);
+        }
+        #start-btn {
+            padding: 14px 40px;
+            font-size: 18px;
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            opacity: 0.6;
+            pointer-events: none;
+            margin: 20px 0 40px;
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        #start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        #start-btn:hover::before {
+            left: 100%;
+        }
+        #start-btn.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(33, 150, 243, 0.6);
+        }
+        .item-list {
+            width: 100%;
+            max-width: 500px;
+            margin-top: 20px;
+            max-height: 150px;
+            overflow-y: auto;
+            padding-right: 10px;
+            border-radius: 10px;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            backdrop-filter: blur(5px);
+        }
+        .item-list .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .item-list .item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            padding: 10px;
+            transform: translateX(5px);
+        }
+        .item-list .item .del {
+            color: #ff5252;
+            cursor: pointer;
+            padding: 5px;
+            transition: all 0.3s;
+            border-radius: 50%;
+        }
+        .item-list .item .del:hover {
+            background-color: rgba(255, 82, 82, 0.1);
+            transform: scale(1.1);
+        }
+        .item-list .item .edit {
+            color: #4fc3f7;
+            cursor: pointer;
+            margin-right: 10px;
+            padding: 5px;
+            transition: all 0.3s;
+            border-radius: 50%;
+        }
+        .item-list .item .edit:hover {
+            background-color: rgba(79, 195, 247, 0.1);
+            transform: scale(1.1);
+        }
+
+        /* 2. 回忆录播放界面 */
+        #memory-screen {
+            width: 100vw;
+            height: 100vh;
+            background-size: cover;
+            background-position: center;
+            display: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 无限循环滚动容器 */
+        .memory-scroll-container {
+            position: absolute;
+            width: 100%;
+            height: 200%;
+            animation: scrollUp 15s linear infinite;
+        }
+        
+        .memory-container {
+            position: absolute;
+            width: 100%;
+            top: 0;
+        }
+        
+        /* 复制一份内容实现无缝循环 */
+        .memory-container.clone {
+            top: 100%;
+        }
+        
+        .memory-card {
+            width: 80%;
+            margin: 30px auto;
+            background-color: rgba(0,0,0,0.6);
+            border-radius: 16px;
+            padding: 20px;
+            color: #fff;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: perspective(1000px) rotateX(5deg);
+            transition: all 0.5s;
+        }
+        .memory-card:hover {
+            transform: perspective(1000px) rotateX(0deg) translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+        .memory-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        .memory-card .text {
+            font-size: 16px;
+            line-height: 1.5;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        /* 隐藏音乐控制面板 */
+        .music-controls {
+            display: none;
+        }
+        
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background-color: rgba(0,0,0,0.7);
+            color: #fff;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        .back-btn:hover {
+            transform: scale(1.1);
+            background-color: rgba(0,0,0,0.8);
+            box-shadow: 0 0 15px rgba(33, 150, 243, 0.5);
+        }
+
+        /* 动画效果 */
+        @keyframes scrollUp {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-50%);
+            }
+        }
+
+        /* 编辑模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background-color: rgba(34, 34, 34, 0.9);
+            padding: 25px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+        .modal h2 {
+            margin-bottom: 15px;
+            color: #fff;
+            text-align: center;
+        }
+        .modal textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            background-color: rgba(51, 51, 51, 0.8);
+            border: 1px solid rgba(68, 68, 68, 0.5);
+            border-radius: 8px;
+            color: #fff;
+            resize: vertical;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .modal textarea:focus {
+            outline: none;
+            border-color: #2196F3;
+            box-shadow: 0 0 10px rgba(33, 150, 243, 0.5);
+        }
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .modal-btn.primary {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+        .modal-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(33, 150, 243, 0.6);
+        }
+        .modal-btn.secondary {
+            background-color: rgba(102, 102, 102, 0.5);
+            color: white;
+        }
+        .modal-btn.secondary:hover {
+            background-color: rgba(102, 102, 102, 0.7);
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 600px) {
+            .upload-area {
+                height: 220px;
+            }
+            .memory-card {
+                width: 90%;
+                padding: 15px;
+            }
+            .memory-card img {
+                height: 180px;
+            }
+            .app-title {
+                font-size: 28px;
+            }
+        }
+
+        /* 添加一些装饰元素 */
+        .floating-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 装饰粒子 -->
+    <div class="floating-particles" id="particles"></div>
+
+    <!-- 1. 导入界面 -->
+    <div id="import-screen">
+        <div class="top-decoration"></div>
+        <h1 class="app-title">时光<span>回忆录</span></h1>
+        
+        <div class="upload-area" id="photo-upload">
+            <div class="upload-icon">📷</div>
+            <div class="upload-tip">点击/拖拽导入回忆照片<br>(可多次导入)</div>
+            <input type="file" id="photo-input" accept="image/*" multiple>
+        </div>
+
+        <div class="bg-select" id="bg-upload">
+            <div class="bg-preview" id="bg-preview"></div>
+            <div class="upload-tip">点击选择背景图片 (可选)</div>
+            <input type="file" id="bg-input" accept="image/*">
+        </div>
+
+        <div class="music-select" id="music-upload">
+            <div class="upload-tip">点击选择背景音乐</div>
+            <input type="file" id="music-input" accept="audio/*">
+        </div>
+
+        <div class="item-list" id="photo-list">
+            <!-- 导入的照片列表将在这里显示 -->
+        </div>
+
+        <button id="start-btn">开始回忆</button>
+    </div>
+
+    <!-- 2. 回忆录播放界面 -->
+    <div id="memory-screen">
+        <button class="back-btn" id="back-btn">←</button>
+        
+        <!-- 滚动容器 -->
+        <div class="memory-scroll-container" id="memory-scroll-container">
+            <div class="memory-container" id="memory-container">
+                <!-- 回忆卡片将在这里动态生成 -->
+            </div>
+            <div class="memory-container clone" id="memory-container-clone">
+                <!-- 克隆的回忆卡片将在这里动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 隐藏音乐控制面板 -->
+        <div class="music-controls">
+            <button class="music-btn" id="play-pause-btn">▶</button>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="time-display" id="time-display">0:00 / 0:00</div>
+        </div>
+    </div>
+
+    <!-- 编辑照片文本的模态框 -->
+    <div class="modal" id="edit-modal">
+        <div class="modal-content">
+            <h2>编辑照片描述</h2>
+            <textarea id="photo-text" placeholder="请输入照片描述..."></textarea>
+            <div class="modal-buttons">
+                <button class="modal-btn secondary" id="cancel-edit">取消</button>
+                <button class="modal-btn primary" id="save-edit">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        const photoList = []; // 存储导入的照片
+        let musicFile = null;  // 存储选择的音乐
+        let bgFile = null;     // 存储选择的背景图片
+        let audio = new Audio(); // 音频对象
+        let currentEditIndex = -1; // 当前正在编辑的照片索引
+
+        // DOM元素
+        const importScreen = document.getElementById('import-screen');
+        const memoryScreen = document.getElementById('memory-screen');
+        const photoUpload = document.getElementById('photo-upload');
+        const musicUpload = document.getElementById('music-upload');
+        const bgUpload = document.getElementById('bg-upload');
+        const photoInput = document.getElementById('photo-input');
+        const musicInput = document.getElementById('music-input');
+        const bgInput = document.getElementById('bg-input');
+        const bgPreview = document.getElementById('bg-preview');
+        const startBtn = document.getElementById('start-btn');
+        const photoListEl = document.getElementById('photo-list');
+        const memoryContainer = document.getElementById('memory-container');
+        const memoryContainerClone = document.getElementById('memory-container-clone');
+        const backBtn = document.getElementById('back-btn');
+        const editModal = document.getElementById('edit-modal');
+        const photoText = document.getElementById('photo-text');
+        const cancelEdit = document.getElementById('cancel-edit');
+        const saveEdit = document.getElementById('save-edit');
+        const particlesContainer = document.getElementById('particles');
+
+        // 创建漂浮粒子效果
+        function createParticles() {
+            const colors = ['rgba(33, 150, 243, 0.5)', 'rgba(233, 30, 99, 0.5)', 'rgba(255, 235, 59, 0.5)'];
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // 随机属性
+                const size = Math.random() * 10 + 5;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const left = Math.random() * 100;
+                const animationDuration = Math.random() * 20 + 10;
+                const animationDelay = Math.random() * 5;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.background = color;
+                particle.style.left = `${left}%`;
+                particle.style.animationDuration = `${animationDuration}s`;
+                particle.style.animationDelay = `${animationDelay}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // 1. 照片导入处理
+        photoInput.addEventListener('change', handlePhotoImport);
+        
+        // 处理照片文件
+        function handlePhotoImport(e) {
+            const files = e.target.files;
+            Array.from(files).forEach(file => {
+                if (file.type.startsWith('image/') && !photoList.some(item => item.name === file.name)) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        photoList.push({
+                            name: file.name,
+                            url: e.target.result,
+                            text: `回忆时刻：${new Date().toLocaleDateString()}` // 默认文字
+                        });
+                        updatePhotoList();
+                        checkStartBtnStatus();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // 更新照片列表显示
+        function updatePhotoList() {
+            photoListEl.innerHTML = '';
+            photoList.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'item';
+                div.innerHTML = `
+                    <span>照片${index + 1}：${item.name}</span>
+                    <div>
+                        <span class="edit" data-index="${index}">编辑</span>
+                        <span class="del" data-index="${index}">删除</span>
+                    </div>
+                `;
+                photoListEl.appendChild(div);
+            });
+            
+            // 删除照片
+            document.querySelectorAll('.del').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    photoList.splice(index, 1);
+                    updatePhotoList();
+                    checkStartBtnStatus();
+                });
+            });
+            
+            // 编辑照片
+            document.querySelectorAll('.edit').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    currentEditIndex = index;
+                    photoText.value = photoList[index].text;
+                    editModal.style.display = 'flex';
+                });
+            });
+        }
+
+        // 2. 背景图片处理
+        bgInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                bgFile = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    bgPreview.style.backgroundImage = `url(${e.target.result})`;
+                    bgPreview.style.display = 'block';
+                    // 设置背景到记忆屏幕
+                    memoryScreen.style.backgroundImage = `url(${e.target.result})`;
+                };
+                reader.readAsDataURL(bgFile);
+            }
+        });
+
+        // 3. 音乐导入处理
+        musicInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                musicFile = e.target.files[0];
+                audio.src = URL.createObjectURL(musicFile);
+                audio.addEventListener('loadedmetadata', () => {
+                    checkStartBtnStatus();
+                });
+            }
+        });
+
+        // 4. 检查开始按钮状态
+        function checkStartBtnStatus() {
+            if (photoList.length > 0 && musicFile) {
+                startBtn.classList.add('active');
+            } else {
+                startBtn.classList.remove('active');
+            }
+        }
+
+        // 5. 开始回忆 - 切换界面
+        startBtn.addEventListener('click', () => {
+            // 生成回忆卡片
+            generateMemoryCards();
+            // 切换界面
+            importScreen.style.display = 'none';
+            memoryScreen.style.display = 'block';
+            // 播放音乐
+            audio.play().catch(err => console.log('音乐播放失败:', err));
+        });
+
+        // 生成回忆卡片
+        function generateMemoryCards() {
+            memoryContainer.innerHTML = '';
+            memoryContainerClone.innerHTML = '';
+            
+            photoList.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.innerHTML = `
+                    <img src="${item.url}" alt="回忆照片">
+                    <div class="text">${item.text}</div>
+                `;
+                memoryContainer.appendChild(card);
+                
+                // 克隆卡片用于无缝循环
+                const cloneCard = card.cloneNode(true);
+                memoryContainerClone.appendChild(cloneCard);
+            });
+        }
+
+        // 7. 返回导入界面
+        backBtn.addEventListener('click', () => {
+            // 暂停音乐
+            audio.pause();
+            // 切换界面
+            memoryScreen.style.display = 'none';
+            importScreen.style.display = 'flex';
+        });
+
+        // 编辑模态框控制
+        cancelEdit.addEventListener('click', () => {
+            editModal.style.display = 'none';
+        });
+        
+        saveEdit.addEventListener('click', () => {
+            if (currentEditIndex >= 0) {
+                photoList[currentEditIndex].text = photoText.value;
+                updatePhotoList();
+                editModal.style.display = 'none';
+            }
+        });
+        
+        // 点击模态框外部关闭
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) {
+                editModal.style.display = 'none';
+            }
+        });
+
+        // 音乐播放结束自动重播
+        audio.addEventListener('ended', () => {
+            audio.currentTime = 0;
+            audio.play();
+        });
+
+        // 初始化粒子效果
+        createParticles();
+    </script>
+</body>
+</html>
